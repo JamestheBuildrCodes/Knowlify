@@ -102,7 +102,10 @@
     border-radius: 999px; padding: 4px 12px; margin-bottom: 24px;
   }
   .hero h1 { font-size: clamp(2.5rem, 5vw + 1rem, 5rem); max-width: 720px; }
-  .hero h1 .gold { color: var(--gold); }
+  .hero h1 .gold, .stat-value, .price-row .amount {
+    background: linear-gradient(120deg, #f5b942 0%, #ef6b6b 45%, #6a7cff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
   .hero p.sub { margin-top: 24px; font-size: clamp(1.125rem, 1vw + 0.5rem, 1.25rem); color: var(--muted); max-width: 560px; }
   .hero-ctas { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
   @media (min-width: 640px) { .hero-ctas { flex-direction: row; } }
@@ -148,7 +151,7 @@
   .step.in-view { opacity: 1; transform: translateY(0); transition: opacity 0.5s, transform 0.5s; }
   .step-num {
     font-family: 'Fraunces', serif; font-weight: 900; font-size: 3rem; margin-bottom: 16px;
-    background: linear-gradient(135deg, var(--gold), var(--teal));
+    background: linear-gradient(120deg, #f5b942 0%, #ef6b6b 45%, #6a7cff 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .step h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; }
@@ -175,7 +178,9 @@
   .pricing-tier.in-view { opacity: 1; transform: translateY(0); }
   .pricing-tier.highlighted { border-color: #171717; border-width: 2px; box-shadow: none; }
   .pill {
-    position: absolute; top: -12px; left: 32px; background: var(--gold); color: var(--background);
+    position: absolute; top: -12px; left: 32px;
+    background: linear-gradient(120deg, #f5b942 0%, #ef6b6b 45%, #6a7cff 100%);
+    color: var(--background);
     font-size: 0.75rem; font-weight: 500; padding: 4px 12px; border-radius: 999px;
   }
   .pricing-tier h3 { font-size: 1.25rem; font-weight: 600; }
