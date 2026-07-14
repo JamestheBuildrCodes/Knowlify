@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowlify — Turn every video into knowledge</title>
+<meta name="description" content="Upload any video. Understand it in minutes. Chat with it, search it, and turn it into blogs, SOPs, quizzes, and more — a knowledge engine, not just a transcript.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --raised: #f5f5f5;
+    --foreground: #171717;
+    --muted: #6b7280;
+    --gold: #171717;
+    --teal: #171717;
+    --border: #e5e7eb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: #171717; color: #ffffff; }
+
+  h1, h2, h3, .display {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  @media (min-width: 768px) { .container { padding: 0 40px; } }
+
+  .muted { color: var(--muted); }
+
+  /* Nav */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+  }
+  .nav-inner {
+    height: 64px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 8px; font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.125rem; }
+  .logo svg { color: var(--gold); }
+  .nav-links { display: none; align-items: center; gap: 32px; }
+  .nav-links a { font-size: 0.875rem; color: var(--muted); transition: color 0.2s; }
+  .nav-links a:hover { color: var(--foreground); }
+  .nav-actions { display: none; align-items: center; gap: 12px; }
+  .btn-ghost { font-size: 0.875rem; color: var(--muted); padding: 8px 12px; transition: color 0.2s; }
+  .btn-ghost:hover { color: var(--foreground); }
+  .btn-gold {
+    font-size: 0.875rem; font-weight: 500; background: var(--gold); color: var(--background);
+    padding: 10px 20px; border-radius: 999px; transition: box-shadow 0.2s, transform 0.2s;
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .btn-gold:hover { opacity: 0.85; }
+  .btn-outline {
+    font-size: 0.875rem; font-weight: 500; border: 1px solid var(--border); color: var(--foreground);
+    padding: 10px 20px; border-radius: 999px; transition: border-color 0.2s;
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .btn-outline:hover { border-color: #171717; }
+  .hamburger { display: block; background: none; border: none; color: var(--foreground); cursor: pointer; }
+  .mobile-menu {
+    display: none; flex-direction: column; gap: 16px; padding: 16px 24px 20px;
+    border-top: 1px solid var(--border); background: var(--background);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a { font-size: 0.875rem; color: var(--muted); }
+  @media (min-width: 768px) {
+    .nav-links, .nav-actions { display: flex; }
+    .hamburger { display: none; }
+    .mobile-menu { display: none !important; }
+  }
+
+  /* Hero */
+  .hero { position: relative; padding: 160px 0 96px; overflow: hidden; }
+  @media (min-width: 768px) { .hero { padding: 208px 0 128px; } }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 500;
+    color: var(--muted); background: var(--raised); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px; margin-bottom: 24px;
+  }
+  .hero h1 { font-size: clamp(2.5rem, 5vw + 1rem, 5rem); max-width: 720px; }
+  .hero h1 .gold { color: var(--gold); }
+  .hero p.sub { margin-top: 24px; font-size: clamp(1.125rem, 1vw + 0.5rem, 1.25rem); color: var(--muted); max-width: 560px; }
+  .hero-ctas { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+  @media (min-width: 640px) { .hero-ctas { flex-direction: row; } }
+  .hero-ctas a { padding: 14px 24px; justify-content: center; }
+  .stat-bar {
+    margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 640px;
+  }
+  .stat-value { font-family: 'Fraunces', serif; font-weight: 700; font-size: clamp(1.5rem, 2vw, 1.875rem); }
+  .stat-label { font-size: 0.875rem; color: var(--muted); margin-top: 4px; }
+
+  /* Section shared */
+  section { padding: 96px 0; border-top: 1px solid var(--border); }
+  .section-head { max-width: 640px; margin-bottom: 64px; }
+  .section-head h2 { font-size: clamp(2rem, 3vw + 1rem, 3rem); }
+  .section-head p { margin-top: 16px; font-size: 1.125rem; color: var(--muted); }
+  @media (min-width: 768px) { section { padding: 128px 0; } }
+
+  /* Features */
+  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px;
+    box-shadow: 0 1px 0 0 rgba(255,255,255,0.04) inset; transition: transform 0.3s, box-shadow 0.3s;
+    opacity: 0; transform: translateY(24px);
+  }
+  .card.in-view { opacity: 1; transform: translateY(0); transition: opacity 0.5s, transform 0.5s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); border-color: #d4d4d4; }
+  .card-icon {
+    width: 40px; height: 40px; border-radius: 8px; background: var(--raised);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 20px; transition: background 0.2s;
+  }
+  .card:hover .card-icon { background: #ececec; }
+  .card-icon svg { color: var(--gold); width: 20px; height: 20px; }
+  .card h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 8px; }
+  .card p { font-size: 0.875rem; color: var(--muted); }
+
+  /* How it works */
+  .grid-steps { display: grid; grid-template-columns: 1fr; gap: 40px; }
+  @media (min-width: 768px) { .grid-steps { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+  .step { opacity: 0; transform: translateY(24px); }
+  .step.in-view { opacity: 1; transform: translateY(0); transition: opacity 0.5s, transform 0.5s; }
+  .step-num {
+    font-family: 'Fraunces', serif; font-weight: 900; font-size: 3rem; margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--gold), var(--teal));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .step h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; }
+  .step p { color: var(--muted); }
+
+  /* Personas */
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+  .persona-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px;
+    transition: border-color 0.2s, transform 0.5s, opacity 0.5s; opacity: 0; transform: translateY(24px);
+  }
+  .persona-card.in-view { opacity: 1; transform: translateY(0); }
+  .persona-card:hover { border-color: #b0b0b0; }
+  .persona-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 12px; color: var(--teal); }
+  .persona-card p { color: var(--muted); }
+
+  /* Pricing */
+  .pricing-tier {
+    border-radius: 20px; padding: 32px; border: 1px solid var(--border); background: var(--surface);
+    display: flex; flex-direction: column; position: relative;
+    opacity: 0; transform: translateY(24px); transition: opacity 0.5s, transform 0.5s;
+  }
+  .pricing-tier.in-view { opacity: 1; transform: translateY(0); }
+  .pricing-tier.highlighted { border-color: #171717; border-width: 2px; box-shadow: none; }
+  .pill {
+    position: absolute; top: -12px; left: 32px; background: var(--gold); color: var(--background);
+    font-size: 0.75rem; font-weight: 500; padding: 4px 12px; border-radius: 999px;
+  }
+  .pricing-tier h3 { font-size: 1.25rem; font-weight: 600; }
+  .price-row { margin-top: 16px; display: flex; align-items: baseline; gap: 4px; }
+  .price-row .amount { font-family: 'Fraunces', serif; font-weight: 700; font-size: 2.25rem; }
+  .price-row .period { color: var(--muted); font-size: 0.875rem; }
+  .pricing-tier .desc { margin-top: 12px; color: var(--muted); font-size: 0.875rem; }
+  .pricing-tier ul { margin-top: 32px; list-style: none; flex: 1; }
+  .pricing-tier li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.875rem; margin-bottom: 12px; }
+  .pricing-tier li svg { color: var(--teal); flex-shrink: 0; margin-top: 2px; width: 16px; height: 16px; }
+  .pricing-tier .btn-gold, .pricing-tier .btn-outline { margin-top: 32px; text-align: center; justify-content: center; }
+
+  /* CTA banner */
+  .cta-banner {
+    position: relative; overflow: hidden; border-radius: 20px; background: var(--surface);
+    border: 1px solid var(--border); padding: 64px 32px; text-align: center;
+  }
+  @media (min-width: 768px) { .cta-banner { padding: 80px 64px; } }
+  .cta-banner::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: transparent;
+  }
+  .cta-banner .inner { position: relative; }
+  .cta-banner h2 { font-size: clamp(2rem, 3.5vw + 1rem, 3.5rem); max-width: 640px; margin: 0 auto; }
+  .cta-banner p { margin-top: 16px; color: var(--muted); font-size: 1.125rem; }
+  .cta-banner .btn-gold { margin-top: 32px; padding: 16px 28px; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border); padding: 56px 0; }
+  .footer-top { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+  @media (min-width: 768px) { .footer-top { flex-direction: row; } }
+  .footer-brand { max-width: 320px; }
+  .footer-brand p { margin-top: 12px; font-size: 0.875rem; color: var(--muted); }
+  .footer-cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; }
+  @media (min-width: 480px) { .footer-cols { grid-template-columns: repeat(3, 1fr); } }
+  .footer-cols h4 { font-size: 0.875rem; font-weight: 500; margin-bottom: 12px; }
+  .footer-cols ul { list-style: none; }
+  .footer-cols li { margin-bottom: 8px; }
+  .footer-cols a { font-size: 0.875rem; color: var(--muted); transition: color 0.2s; }
+  .footer-cols a:hover { color: var(--foreground); }
+  .footer-bottom {
+    margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border);
+    font-size: 0.75rem; color: var(--muted); display: flex; flex-direction: column; gap: 8px;
+  }
+  @media (min-width: 640px) { .footer-bottom { flex-direction: row; justify-content: space-between; } }
+
+  [data-fade] { opacity: 0; transform: translateY(20px); transition: opacity 0.7s, transform 0.7s; }
+  [data-fade].in-view { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav-inner">
+    <a href="#top" class="logo"><i data-lucide="sparkles" width="20" height="20"></i>Knowlify</a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="#" id="navLogin" class="btn-ghost">Log in</a>
+      <a href="#" id="navStartFree" class="btn-gold">Start free</a>
+    </div>
+    <button class="hamburger" id="menuToggle" aria-label="Toggle menu">
+      <i data-lucide="menu" width="24" height="24"></i>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#" id="mobileStartFree" class="btn-gold" style="justify-content:center;">Start free</a>
+  </div>
+</header>
+
+<main>
+  <section id="top" class="hero" style="border-top: none;">
+    <div class="container">
+      <div data-fade>
+        <div class="badge">A knowledge engine, not just a transcript</div>
+        <h1>Turn every video into <span class="gold">knowledge</span>.</h1>
+        <p class="sub">Upload any video. Understand it in minutes. Chat with it, search it, and turn it into blogs, SOPs, and quizzes — a knowledge engine, not just a transcript.</p>
+        <div class="hero-ctas">
+          <a href="#" id="heroUpload" class="btn-gold">Upload your first video <i data-lucide="arrow-right" width="16" height="16"></i></a>
+          <a href="#how-it-works" class="btn-outline"><i data-lucide="play" width="16" height="16"></i> See how it works</a>
+        </div>
+      </div>
+      <div class="stat-bar" data-fade>
+        <div><div class="stat-value">&lt;5 min</div><div class="stat-label">video to usable knowledge</div></div>
+        <div><div class="stat-value">8+</div><div class="stat-label">export &amp; content formats</div></div>
+        <div><div class="stat-value">∞</div><div class="stat-label">searchable across your library</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-head" data-fade>
+        <h2>Not a transcription tool with an AI feature bolted on.</h2>
+        <p>Transcription is just the entry point. The real product is what happens after.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="card-icon"><i data-lucide="upload" width="20" height="20"></i></div><h3>Upload anything</h3><p>Drop a file or paste a link — YouTube, Vimeo, Loom, Drive, Dropbox, Zoom. No format juggling.</p></div>
+        <div class="card"><div class="card-icon"><i data-lucide="audio-lines" width="20" height="20"></i></div><h3>Transcription that gets it right</h3><p>Speaker ID, timestamps, multilingual support. Export to Markdown, DOCX, PDF, HTML, JSON, or Notion.</p></div>
+        <div class="card"><div class="card-icon"><i data-lucide="brain-circuit" width="20" height="20"></i></div><h3>Real analysis, not a summary</h3><p>Chapters, key concepts, action items, quotes, timelines, glossaries, FAQs, and mind maps — generated automatically.</p></div>
+        <div class="card"><div class="card-icon"><i data-lucide="message-square" width="20" height="20"></i></div><h3>Chat with the video</h3><p>"What does he mean by liquidity?" Ask anything, grounded in the actual content, with jump-to-timestamp citations.</p></div>
+        <div class="card"><div class="card-icon"><i data-lucide="sparkles" width="20" height="20"></i></div><h3>One-click content</h3><p>Turn any upload into a blog post, SOP, quiz, checklist, or slide outline — ready to edit and ship.</p></div>
+        <div class="card"><div class="card-icon"><i data-lucide="library" width="20" height="20"></i></div><h3>A library that compounds</h3><p>Every upload stays permanently searchable. Search "risk management" across 300 videos at once.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-head" data-fade>
+        <h2>From raw video to usable knowledge, in three steps.</h2>
+      </div>
+      <div class="grid-steps">
+        <div class="step"><div class="step-num">01</div><h3>Upload or paste a link</h3><p>Any video, any source. Processing starts immediately.</p></div>
+        <div class="step"><div class="step-num">02</div><h3>Get structured knowledge</h3><p>Transcript, summary, chapters, and key concepts — ready in minutes, not hours.</p></div>
+        <div class="step"><div class="step-num">03</div><h3>Ask, search, generate</h3><p>Chat with the content, search your whole library, or turn it into something new.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head" data-fade>
+        <h2>Built for anyone drowning in video.</h2>
+      </div>
+      <div class="grid-2">
+        <div class="persona-card"><h3>The Student</h3><p>150 lectures, instantly searchable. Study notes and flashcards before every exam.</p></div>
+        <div class="persona-card"><h3>The Founder</h3><p>Every client call and meeting, one searchable history. "What did we agree with X?"</p></div>
+        <div class="persona-card"><h3>The Educator</h3><p>Turn one course video into a playbook, checklist, or a week of social content.</p></div>
+        <div class="persona-card"><h3>The Researcher</h3><p>Verbatim-accurate transcripts, pull-quotes, and timelines from every interview.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <div class="section-head" data-fade>
+        <h2>Simple pricing. Cancel anytime.</h2>
+        <p>Start free. Upgrade when your library starts working for you.</p>
+      </div>
+      <div class="grid-3">
+        <div class="pricing-tier">
+          <h3>Free</h3>
+          <div class="price-row"><span class="amount">$0</span></div>
+          <p class="desc">Try the full loop on a handful of videos.</p>
+          <ul>
+            <li><i data-lucide="check"></i>3 videos / month</li>
+            <li><i data-lucide="check"></i>Transcription + core analysis</li>
+            <li><i data-lucide="check"></i>Single-video AI chat</li>
+            <li><i data-lucide="check"></i>Standard exports (TXT, MD, PDF)</li>
+          </ul>
+          <a href="#" class="btn-outline">Start free</a>
+        </div>
+        <div class="pricing-tier highlighted">
+          <span class="pill">Most popular</span>
+          <h3>Pro</h3>
+          <div class="price-row"><span class="amount">$24</span><span class="period">/mo</span></div>
+          <p class="desc">For anyone building a real knowledge library.</p>
+          <ul>
+            <li><i data-lucide="check"></i>Unlimited videos (fair-use minutes)</li>
+            <li><i data-lucide="check"></i>Whole-library AI chat + search</li>
+            <li><i data-lucide="check"></i>AI Workspace: blogs, SOPs, quizzes, slides</li>
+            <li><i data-lucide="check"></i>All export formats + Notion sync</li>
+          </ul>
+          <a href="#" class="btn-gold">Start Pro trial</a>
+        </div>
+        <div class="pricing-tier">
+          <h3>Team</h3>
+          <div class="price-row"><span class="amount">$79</span><span class="period">/mo</span></div>
+          <p class="desc">Shared libraries for teams that move fast.</p>
+          <ul>
+            <li><i data-lucide="check"></i>Everything in Pro, per workspace</li>
+            <li><i data-lucide="check"></i>Team workspaces + permissions</li>
+            <li><i data-lucide="check"></i>Shared folders & tagging</li>
+            <li><i data-lucide="check"></i>Usage analytics & admin controls</li>
+          </ul>
+          <a href="#" class="btn-outline">Start Team trial</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="cta-banner" data-fade>
+        <div class="inner">
+          <h2>Your first video is 5 minutes from becoming knowledge.</h2>
+          <p>No credit card required. Cancel anytime.</p>
+          <a href="#" id="ctaUpload" class="btn-gold">Upload your first video <i data-lucide="arrow-right" width="16" height="16"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#top" class="logo"><i data-lucide="sparkles" width="20" height="20"></i>Knowlify</a>
+        <p>Every video, remembered. An AI knowledge engine for everything you've ever watched.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How it works</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy</a></li>
+            <li><a href="#">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span id="year"></span>
+      <span>Built by Mastr Buildr</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Single place to point this marketing page at the real app.
+  // Local dev: the Next.js frontend from the scaffold runs on :3000.
+  // Swap this for the real production URL (e.g. "https://app.knowlify.com")
+  // once the app is deployed.
+  const APP_URL = "http://localhost:3000";
+
+  document.getElementById('navLogin').href = APP_URL;
+  document.getElementById('navStartFree').href = APP_URL;
+  document.getElementById('mobileStartFree').href = APP_URL;
+  document.getElementById('heroUpload').href = APP_URL;
+  document.getElementById('ctaUpload').href = APP_URL;
+
+  lucide.createIcons();
+  document.getElementById('year').textContent = '© ' + new Date().getFullYear() + ' Knowlify. All rights reserved.';
+
+  const toggle = document.getElementById('menuToggle');
+  const menu = document.getElementById('mobileMenu');
+  toggle.addEventListener('click', () => {
+    menu.classList.toggle('open');
+    const icon = menu.classList.contains('open') ? 'x' : 'menu';
+    toggle.innerHTML = '<i data-lucide="' + icon + '" width="24" height="24"></i>';
+    lucide.createIcons();
+  });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    toggle.innerHTML = '<i data-lucide="menu" width="24" height="24"></i>';
+    lucide.createIcons();
+  }));
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in-view');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('[data-fade], .card, .step, .persona-card, .pricing-tier').forEach((el, i) => {
+    el.style.transitionDelay = (i % 6) * 0.06 + 's';
+    io.observe(el);
+  });
+</script>
+
+</body>
+</html>
